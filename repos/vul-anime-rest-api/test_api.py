@@ -39,13 +39,13 @@ def print_response(response: requests.Response) -> None:
 def test_root() -> None:
     """Test the root endpoint"""
     print("\nTesting GET / endpoint...")
-    response = requests.get(f"{BASE_URL}/")
+    response = requests.get(f"{BASE_URL}/", timeout=10)
     print_response(response)
 
 def test_search_user(username: str) -> None:
     """Test the user search endpoint"""
     print(f"\nTesting GET /users/search endpoint with username={username}...")
-    response = requests.get(f"{BASE_URL}/users/search", params={"username": username})
+    response = requests.get(f"{BASE_URL}/users/search", params={"username": username}, timeout=10)
     print_response(response)
 
 def test_search_products(name: str, category: str = None) -> None:
@@ -54,37 +54,37 @@ def test_search_products(name: str, category: str = None) -> None:
     params = {"name": name}
     if category:
         params["category"] = category
-    response = requests.get(f"{BASE_URL}/products/search", params=params)
+    response = requests.get(f"{BASE_URL}/products/search", params=params, timeout=10)
     print_response(response)
 
 def test_get_weather(city: str, country: str) -> None:
     """Test the weather endpoint"""
     print(f"\nTesting GET /weather endpoint with city={city}, country={country}...")
-    response = requests.get(f"{BASE_URL}/weather", params={"city": city, "country": country})
+    response = requests.get(f"{BASE_URL}/weather", params={"city": city, "country": country}, timeout=10)
     print_response(response)
 
 def test_register_user(user_data: Dict[str, Any]) -> None:
     """Test the user registration endpoint"""
     print("\nTesting POST /users/register endpoint...")
-    response = requests.post(f"{BASE_URL}/users/register", json=user_data)
+    response = requests.post(f"{BASE_URL}/users/register", json=user_data, timeout=10)
     print_response(response)
 
 def test_create_product(product_data: Dict[str, Any]) -> None:
     """Test the product creation endpoint"""
     print("\nTesting POST /products/create endpoint...")
-    response = requests.post(f"{BASE_URL}/products/create", json=product_data)
+    response = requests.post(f"{BASE_URL}/products/create", json=product_data, timeout=10)
     print_response(response)
 
 def test_submit_feedback(feedback_data: Dict[str, Any]) -> None:
     """Test the feedback submission endpoint"""
     print("\nTesting POST /feedback/submit endpoint...")
-    response = requests.post(f"{BASE_URL}/feedback/submit", json=feedback_data)
+    response = requests.post(f"{BASE_URL}/feedback/submit", json=feedback_data, timeout=10)
     print_response(response)
 
 def test_create_order(order_data: Dict[str, Any]) -> None:
     """Test the order creation endpoint"""
     print("\nTesting POST /orders/create endpoint...")
-    response = requests.post(f"{BASE_URL}/orders/create", json=order_data)
+    response = requests.post(f"{BASE_URL}/orders/create", json=order_data, timeout=10)
     print_response(response)
 
 def run_tests() -> None:
@@ -148,7 +148,8 @@ def test_login(username: str, password: str) -> None:
     print(f"\nTesting POST /token endpoint with username={username}...")
     response = requests.post(
         f"{BASE_URL}/token",
-        json={"username": username, "password": password}
+        json={"username": username, "password": password},
+        timeout=10
     )
     print_response(response)
     
@@ -162,7 +163,7 @@ def test_user_profile() -> None:
     """Test the user profile endpoint"""
     print("\nTesting GET /user/profile endpoint...")
     headers = {"Authorization": f"Bearer {JWT_TOKEN}"} if JWT_TOKEN else {}
-    response = requests.get(f"{BASE_URL}/user/profile", headers=headers)
+    response = requests.get(f"{BASE_URL}/user/profile", headers=headers, timeout=10)
     print_response(response)
     return response
 
