@@ -39,13 +39,13 @@ def print_response(response: requests.Response) -> None:
 def test_root() -> None:
     """Test the root endpoint"""
     print("\nTesting GET / endpoint...")
-    response = requests.get(f"{BASE_URL}/")
+    response = requests.get(f"{BASE_URL}/", timeout=30)
     print_response(response)
 
 def test_search_user(username: str) -> None:
     """Test the user search endpoint"""
     print(f"\nTesting GET /users/search endpoint with username={username}...")
-    response = requests.get(f"{BASE_URL}/users/search", params={"username": username})
+    response = requests.get(f"{BASE_URL}/users/search", params={"username": username}, timeout=30)
     print_response(response)
 
 def test_search_products(name: str, category: str = None) -> None:
@@ -54,37 +54,37 @@ def test_search_products(name: str, category: str = None) -> None:
     params = {"name": name}
     if category:
         params["category"] = category
-    response = requests.get(f"{BASE_URL}/products/search", params=params)
+    response = requests.get(f"{BASE_URL}/products/search", params=params, timeout=30)
     print_response(response)
 
 def test_get_weather(city: str, country: str) -> None:
     """Test the weather endpoint"""
     print(f"\nTesting GET /weather endpoint with city={city}, country={country}...")
-    response = requests.get(f"{BASE_URL}/weather", params={"city": city, "country": country})
+    response = requests.get(f"{BASE_URL}/weather", params={"city": city, "country": country}, timeout=30)
     print_response(response)
 
 def test_register_user(user_data: Dict[str, Any]) -> None:
     """Test the user registration endpoint"""
     print("\nTesting POST /users/register endpoint...")
-    response = requests.post(f"{BASE_URL}/users/register", json=user_data)
+    response = requests.post(f"{BASE_URL}/users/register", json=user_data, timeout=30)
     print_response(response)
 
 def test_create_product(product_data: Dict[str, Any]) -> None:
     """Test the product creation endpoint"""
     print("\nTesting POST /products/create endpoint...")
-    response = requests.post(f"{BASE_URL}/products/create", json=product_data)
+    response = requests.post(f"{BASE_URL}/products/create", json=product_data, timeout=30)
     print_response(response)
 
 def test_submit_feedback(feedback_data: Dict[str, Any]) -> None:
     """Test the feedback submission endpoint"""
     print("\nTesting POST /feedback/submit endpoint...")
-    response = requests.post(f"{BASE_URL}/feedback/submit", json=feedback_data)
+    response = requests.post(f"{BASE_URL}/feedback/submit", json=feedback_data, timeout=30)
     print_response(response)
 
 def test_create_order(order_data: Dict[str, Any]) -> None:
     """Test the order creation endpoint"""
     print("\nTesting POST /orders/create endpoint...")
-    response = requests.post(f"{BASE_URL}/orders/create", json=order_data)
+    response = requests.post(f"{BASE_URL}/orders/create", json=order_data, timeout=30)
     print_response(response)
 
 def run_tests() -> None:
@@ -148,7 +148,8 @@ def test_login(username: str, password: str) -> None:
     print(f"\nTesting POST /token endpoint with username={username}...")
     response = requests.post(
         f"{BASE_URL}/token",
-        json={"username": username, "password": password}
+        json={"username": username, "password": password},
+        timeout=30
     )
     print_response(response)
     
@@ -162,7 +163,7 @@ def test_user_profile() -> None:
     """Test the user profile endpoint"""
     print("\nTesting GET /user/profile endpoint...")
     headers = {"Authorization": f"Bearer {JWT_TOKEN}"} if JWT_TOKEN else {}
-    response = requests.get(f"{BASE_URL}/user/profile", headers=headers)
+    response = requests.get(f"{BASE_URL}/user/profile", headers=headers, timeout=30)
     print_response(response)
     return response
 
@@ -173,18 +174,20 @@ def test_encrypt_decrypt() -> None:
     plaintext = "This is a secret message that should be encrypted"
     response = requests.post(
         f"{BASE_URL}/crypto/encrypt",
-        json={"text": plaintext}
+        json={"text": plaintext},
+        timeout=30
     )
     print_response(response)
-    
+
     if response.status_code == 200:
         encrypted_text = response.json().get("encrypted_text")
-        
+
         # Test decryption
         print("\nTesting POST /crypto/decrypt endpoint...")
         response = requests.post(
             f"{BASE_URL}/crypto/decrypt",
-            json={"encrypted_text": encrypted_text}
+            json={"encrypted_text": encrypted_text},
+            timeout=30
         )
         print_response(response)
         
@@ -203,28 +206,31 @@ def test_sign_verify() -> None:
     data = {"id": 123, "message": "This data needs to be signed for integrity"}
     response = requests.post(
         f"{BASE_URL}/crypto/sign",
-        json={"data": data}
+        json={"data": data},
+        timeout=30
     )
     print_response(response)
-    
+
     if response.status_code == 200:
         signature = response.json().get("signature")
-        
+
         # Test verification with correct data
         print("\nTesting POST /crypto/verify endpoint with correct data...")
         response = requests.post(
             f"{BASE_URL}/crypto/verify",
-            json={"data": data, "signature": signature}
+            json={"data": data, "signature": signature},
+            timeout=30
         )
         print_response(response)
-        
+
         # Test verification with tampered data
         print("\nTesting POST /crypto/verify endpoint with tampered data...")
         tampered_data = dict(data)
         tampered_data["message"] = "This data has been tampered with"
         response = requests.post(
             f"{BASE_URL}/crypto/verify",
-            json={"data": tampered_data, "signature": signature}
+            json={"data": tampered_data, "signature": signature},
+            timeout=30
         )
         print_response(response)
 
@@ -250,26 +256,29 @@ def test_secure_anime_creation() -> None:
     response = requests.post(
         f"{BASE_URL}/anime/secure/create",
         json=anime_data,
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
-    
+
     if response.status_code == 201:
         anime_id = response.json().get("anime_id")
-        
+
         # Test retrieving the secure anime
         print(f"\nTesting GET /anime/secure/{anime_id} endpoint...")
         response = requests.get(
             f"{BASE_URL}/anime/secure/{anime_id}",
-            headers=headers
+            headers=headers,
+            timeout=30
         )
         print_response(response)
-        
+
         # Test retrieving and decrypting the secure anime
         print(f"\nTesting GET /anime/secure/{anime_id}?decrypt=true endpoint...")
         response = requests.get(
             f"{BASE_URL}/anime/secure/{anime_id}?decrypt=true",
-            headers=headers
+            headers=headers,
+            timeout=30
         )
         print_response(response)
 
@@ -297,32 +306,36 @@ def test_aws_s3_operations() -> None:
     response = requests.post(
         f"{BASE_URL}/aws/s3/upload",
         json=data,
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
-    
+
     # Test listing S3 objects
     print("\nTesting GET /aws/s3/list endpoint...")
     response = requests.get(
         f"{BASE_URL}/aws/s3/list",
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
-    
+
     # Test downloading from S3
     print("\nTesting POST /aws/s3/download endpoint...")
     response = requests.post(
         f"{BASE_URL}/aws/s3/download",
         json={"key": "test-data.json"},
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
-    
+
     # Test deleting from S3
     print("\nTesting DELETE /aws/s3/delete endpoint...")
     response = requests.delete(
         f"{BASE_URL}/aws/s3/delete?key=test-data.json",
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
 
