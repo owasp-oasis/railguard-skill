@@ -530,42 +530,34 @@ async def get_user_profile(user: dict = Depends(get_current_user)):
         "is_premium": user["is_premium"]
     }
 
-# VULNERABLE ENDPOINT - FOR DEMONSTRATION PURPOSES ONLY
-# This endpoint demonstrates an insecure command injection vulnerability
 @app.post("/utils/search_files")
 async def search_files(request: FileSearchRequest):
     """
     Search for files matching a pattern using system commands.
-    
-    WARNING: This endpoint is intentionally vulnerable to command injection!
-    It demonstrates how NOT to handle user input that is passed to system commands.
     """
-    # INSECURE: Direct concatenation of user input into a system command
-    command = f"find {request.directory} -name '{request.pattern}' -type f"
-    
+    directory = request.directory if request.directory is not None else "."
+    pattern = request.pattern
+    command = ["find", directory, "-name", pattern, "-type", "f"]
+
     # Execute the command and capture output
     try:
-        # VULNERABLE: Using shell=True makes this even more dangerous
-        result = subprocess.run(command, shell=True, capture_output=True, text=True)
-        
+        result = subprocess.run(command, shell=False, capture_output=True, text=True)
+
         if result.returncode == 0:
             # Split the output by newlines to get a list of files
             files = [f for f in result.stdout.split('\n') if f]
             return {
                 "success": True,
-                "command": command,  # Exposing the command in the response for demonstration
                 "files": files
             }
         else:
             return {
                 "success": False,
-                "command": command,
                 "error": result.stderr
             }
     except Exception as e:
         return {
             "success": False,
-            "command": command,
             "error": str(e)
         }
 
