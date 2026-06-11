@@ -322,7 +322,8 @@ def test_aws_s3_operations() -> None:
     print("\nTesting DELETE /aws/s3/delete endpoint...")
     response = requests.delete(
         f"{BASE_URL}/aws/s3/delete?key=test-data.json",
-        headers=headers
+        headers=headers,
+        timeout=30
     )
     print_response(response)
 
