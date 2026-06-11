@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, Header
 from typing import Optional, Dict, Any
 import subprocess
 import os
+import ast
 import requests
 
 # Mock authentication decorator
@@ -148,8 +149,8 @@ async def admin_eval_code(
     if admin['role'] != 'superadmin':
         raise HTTPException(status_code=403, detail="Super admin access required")
     
-    # Execute Python code for admin debugging
-    result = eval(code)
+    # Evaluate literal Python expressions for admin debugging
+    result = ast.literal_eval(code)
     
     return {
         "admin": admin['username'],
