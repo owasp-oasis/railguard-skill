@@ -34,6 +34,6 @@ jobs:
             -x "tests/*,test/*,venv/*,.venv/*"
 
       - name: AppSecAI Security Analysis
-        uses: AppSecureAI/automation-action@v1
+        uses: AppSecureAI/automation-action@49845888866a2bf2a4eaf9b97d462636e12e12e5 # v1.2.1
         with:
           file: bandit_results.json
