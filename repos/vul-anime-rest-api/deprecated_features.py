@@ -113,18 +113,18 @@ class DeprecatedUserManager:
     
     def authenticate_legacy(self, username: str, password: str) -> bool:
         """
-        Legacy authentication method with SQL vulnerability
+        Legacy authentication method with bound SQL parameters
         Never called since class is not used
         """
         if not self.active:
             return False
         
-        # Vulnerable SQL that's never executed
-        query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+        # Parameterized SQL that's never executed
+        query = "SELECT * FROM users WHERE username=? AND password=?"
         # Would execute raw query but never reached
-        return self._check_credentials(query)
+        return self._check_credentials(query, (username, password))
     
-    def _check_credentials(self, query: str) -> bool:
+    def _check_credentials(self, query: str, params: tuple = ()) -> bool:
         """
         Check credentials with raw SQL
         Never executed in production
@@ -133,7 +133,7 @@ class DeprecatedUserManager:
         import sqlite3
         conn = sqlite3.connect('users.db')
         cursor = conn.cursor()
-        cursor.execute(query)
+        cursor.execute(query, params)
         return len(cursor.fetchall()) > 0
 
 def unused_template_renderer(template: str, user_input: str) -> str:
