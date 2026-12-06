@@ -8,6 +8,7 @@ from typing import List, Optional, Dict, Any
 from enum import Enum
 import os
 import json
+import logging
 import subprocess
 import requests
 import pickle
@@ -128,7 +129,7 @@ class S3UploadRequest(BaseModel):
 class S3DownloadRequest(BaseModel):
     key: str
 
-# New model for file search with command injection vulnerability
+# New model for file search
 class FileSearchRequest(BaseModel):
     pattern: str
     directory: Optional[str] = "."
@@ -530,23 +531,29 @@ async def get_user_profile(user: dict = Depends(get_current_user)):
         "is_premium": user["is_premium"]
     }
 
-# VULNERABLE ENDPOINT - FOR DEMONSTRATION PURPOSES ONLY
-# This endpoint demonstrates an insecure command injection vulnerability
+# File search endpoint
+# Search for files using separate command arguments
 @app.post("/utils/search_files")
 async def search_files(request: FileSearchRequest):
     """
     Search for files matching a pattern using system commands.
     
-    WARNING: This endpoint is intentionally vulnerable to command injection!
-    It demonstrates how NOT to handle user input that is passed to system commands.
+    Directories and filename patterns are passed as literal command arguments.
     """
-    # INSECURE: Direct concatenation of user input into a system command
+    if (not isinstance(request.directory, str) or not isinstance(request.pattern, str)
+            or '\x00' in request.directory or '\x00' in request.pattern):
+        logging.warning("File search parameter validation failed")
+        raise HTTPException(status_code=400, detail="Invalid search parameters")
+    directory = request.directory or "."
+    if directory.startswith(("-", "!", "(")):
+        directory = os.path.join(".", directory)
+    # Keep the command string for the response only
     command = f"find {request.directory} -name '{request.pattern}' -type f"
+    args = ["find", directory, "-name", request.pattern, "-type", "f"]
     
     # Execute the command and capture output
     try:
-        # VULNERABLE: Using shell=True makes this even more dangerous
-        result = subprocess.run(command, shell=True, capture_output=True, text=True)
+        result = subprocess.run(args, shell=False, capture_output=True, text=True)
         
         if result.returncode == 0:
             # Split the output by newlines to get a list of files
