@@ -56,19 +56,19 @@ class UnusedAnalytics:
         This method is never called in production
         """
         if self.enabled:
-            # Vulnerable code that's never reached
-            query = f"INSERT INTO analytics VALUES ({user_id}, '{action}', '{data}')"
-            # This would execute raw SQL but is never reached
-            self._execute_query(query)
+            # Analytics values are bound separately from SQL
+            query = "INSERT INTO analytics VALUES (?, ?, ?)"
+            # Execute the parameterized query
+            self._execute_query(query, (user_id, action, str(data)))
     
-    def _execute_query(self, query: str):
+    def _execute_query(self, query: str, params=()):
         """
         Execute analytics query directly
         Never called since analytics is disabled
         """
         import sqlite3
         conn = sqlite3.connect('analytics.db')
-        conn.execute(query)
+        conn.execute(query, params)
         conn.close()
 
 def experimental_yaml_parser(config_string: str) -> Dict:
